@@ -1,5 +1,5 @@
-# awesome-syntax-highlighter
-Server-side syntax highlighting for WordPress with first-class Awesome Enterprise (AWX) shortcode support. A drop-in replacement for Crayon
+# Awesome Syntax Highlighter
+Server-side syntax highlighting plugin for WordPress with first-class Awesome Enterprise (AWX) shortcode support. A drop-in replacement for Crayon
 
 # v1.0.0
 
