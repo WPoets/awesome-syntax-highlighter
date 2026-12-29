@@ -1,0 +1,60 @@
+<?php
+
+namespace AwxHighlighter\Lib\Phiki\Grammar;
+
+use AwxHighlighter\Lib\Phiki\Contracts\GrammarRepositoryInterface;
+use AwxHighlighter\Lib\Phiki\Contracts\PatternInterface;
+use AwxHighlighter\Lib\Phiki\Support\Regex;
+use AwxHighlighter\Lib\Phiki\Support\Str;
+
+class EndPattern implements PatternInterface
+{
+    public function __construct(
+        public int $id,
+        public MatchedPattern $begin,
+        public Regex $end,
+        public ?string $name,
+        public ?string $contentName,
+        public array $endCaptures = [],
+        public array $captures = [],
+        public array $patterns = [],
+        public bool $injection = false,
+    ) {}
+
+    public function getScopeName(array $captures): ?string
+    {
+        if ($this->name === null) {
+            return null;
+        }
+
+        return Str::replaceScopeNameCapture($this->name, $captures);
+    }
+
+    public function captures(): array
+    {
+        return count(array_filter($this->endCaptures)) > 0 ? $this->endCaptures : $this->captures;
+    }
+
+    /**
+     * Compile the pattern into a list of matchable patterns.
+     *
+     * @return array<array{ 0: PatternInterface, 1: string }>
+     */
+    public function compile(ParsedGrammar $grammar, GrammarRepositoryInterface $grammars, bool $allowA, bool $allowG): array
+    {
+        $compiled = [
+            [$this, $this->end->get($allowA, $allowG, $this->begin->matches)],
+        ];
+
+        foreach ($this->patterns as $pattern) {
+            $compiled = array_merge($compiled, $pattern->compile($grammar, $grammars, $allowA, $allowG));
+        }
+
+        return $compiled;
+    }
+
+    public function getId(): int
+    {
+        return $this->id;
+    }
+}
